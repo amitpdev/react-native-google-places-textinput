@@ -21,6 +21,7 @@ interface ClearButtonAndSpinnerProps
   isInputEmpty: boolean;
   isLoading: boolean;
   onPress: () => void;
+  testIDSuffix?: string;
 }
 
 const ClearButtonAndSpinner: React.FC<ClearButtonAndSpinnerProps> = ({
@@ -32,6 +33,7 @@ const ClearButtonAndSpinner: React.FC<ClearButtonAndSpinnerProps> = ({
   isInputEmpty,
   onPress,
   clearElement,
+  testIDSuffix = '',
 }) => {
   // Loading indicator
   if (isLoading) {
@@ -39,6 +41,7 @@ const ClearButtonAndSpinner: React.FC<ClearButtonAndSpinnerProps> = ({
 
     return (
       <ActivityIndicator
+        testID={`loading-indicator${testIDSuffix}`}
         style={[styles.loadingIndicator]}
         size={'small'}
         color={style.loadingIndicator?.color || '#000000'}
@@ -57,6 +60,7 @@ const ClearButtonAndSpinner: React.FC<ClearButtonAndSpinnerProps> = ({
   // Clear button
   return (
     <TouchableOpacity
+      testID={`clear-button${testIDSuffix}`}
       style={[styles.clearButton]}
       onPress={onPress}
       accessibilityRole="button"

@@ -154,6 +154,11 @@ interface GooglePlacesTextInputProps
   enableDebug?: boolean;
   accessibilityLabels?: GooglePlacesAccessibilityLabels;
   suggestionTextProps?: SuggestionTextProps;
+  /**
+   * Test ID prefix for all internal components (for E2E testing)
+   * Components will be prefixed: textinput-{testID}, suggestion-touchableopacity-{index}-{testID}, etc.
+   */
+  testID?: string;
 }
 
 interface GooglePlacesTextInputRef {
@@ -202,8 +207,12 @@ const GooglePlacesTextInput = forwardRef<
     onBlur,
     accessibilityLabels = {},
     suggestionTextProps = {},
+    testID,
     ...restTextInputProps
   } = props;
+
+  // Test ID suffix for all components
+  const testIDSuffix = testID ? `-${testID}` : '';
 
   const [predictions, setPredictions] = useState<PredictionItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -527,6 +536,7 @@ const GooglePlacesTextInput = forwardRef<
 
     return (
       <TouchableOpacity
+        testID={`suggestion-touchableopacity-${index}${testIDSuffix}`}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint="Double tap to select this place"
@@ -552,6 +562,7 @@ const GooglePlacesTextInput = forwardRef<
           } as any))}
       >
         <Text
+          testID={`suggestion-text-${index}${testIDSuffix}`}
           style={[styles.mainText, style.suggestionText?.main, getTextAlign()]}
           numberOfLines={suggestionTextProps.mainTextNumberOfLines}
           ellipsizeMode={suggestionTextProps.ellipsizeMode || 'tail'}
@@ -560,6 +571,7 @@ const GooglePlacesTextInput = forwardRef<
         </Text>
         {secondaryText && (
           <Text
+            testID={`suggestion-secondarytext-${index}${testIDSuffix}`}
             style={[
               styles.secondaryText,
               style.suggestionText?.secondary,
@@ -613,8 +625,14 @@ const GooglePlacesTextInput = forwardRef<
   }, []);
 
   return (
-    <View style={[styles.container, style.container]}>
-      <View style={[styles.inputContainer, style.inputContainer]}>
+    <View
+      testID={`container${testIDSuffix}`}
+      style={[styles.container, style.container]}
+    >
+      <View
+        testID={`input-wrapper${testIDSuffix}`}
+        style={[styles.inputContainer, style.inputContainer]}
+      >
         {/* Render Button and Loader here if is forced RTL */}
         {isRTL !== isDeviceRTL && (
           <ClearButtonAndSpinner
@@ -622,11 +640,13 @@ const GooglePlacesTextInput = forwardRef<
             isLoading={loading || detailsLoading}
             onPress={handleClearPress}
             isInputEmpty={inputText.length === 0}
+            testIDSuffix={testIDSuffix}
           />
         )}
 
         <TextInput
           {...restTextInputProps}
+          testID={`textinput${testIDSuffix}`}
           ref={inputRef}
           style={[styles.input, style.input, getTextAlign()]}
           placeholder={placeHolderText}
@@ -646,14 +666,19 @@ const GooglePlacesTextInput = forwardRef<
             isLoading={loading || detailsLoading}
             onPress={handleClearPress}
             isInputEmpty={inputText.length === 0}
+            testIDSuffix={testIDSuffix}
           />
         )}
       </View>
 
       {/* Suggestions */}
       {showSuggestions && predictions.length > 0 && (
-        <View style={[styles.suggestionsContainer, style.suggestionsContainer]}>
+        <View
+          testID={`suggestions-container${testIDSuffix}`}
+          style={[styles.suggestionsContainer, style.suggestionsContainer]}
+        >
           <FlatList
+            testID={`suggestions-list${testIDSuffix}`}
             data={predictions}
             renderItem={renderSuggestion}
             keyExtractor={(item) => item.placePrediction.placeId}
